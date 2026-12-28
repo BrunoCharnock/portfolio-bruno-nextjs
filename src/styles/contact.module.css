@@ -315,3 +315,15 @@
     transform: translateX(0);
   }
 }
+
+/* Field errors */
+.inputError,
+.inputError:focus {
+  border-color: rgb(248, 113, 113);
+}
+
+.fieldError {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: rgb(248, 113, 113);
+}

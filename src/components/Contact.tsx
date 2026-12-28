@@ -3,11 +3,17 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { useInView } from "react-intersection-observer";
 import { useTranslation } from "@/hooks/useTranslation";
-import { EmailTemplateProps } from "@/components/email-template";
+import type { ContactEmailData } from "@/lib/contact-email";
+import { CONTACT_LIMITS as LIMITS } from "@/lib/contact-limits";
 import styles from "@/styles/contact.module.css";
 
+const lengthBetween = (min: number, max: number, messageKey: string) => (value: string) => {
+  const { length } = value.trim();
+  return (length >= min && length <= max) || messageKey;
+};
+
 export default function Contact() {
-  const { register, handleSubmit, reset } = useForm();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<ContactEmailData>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { ref, inView } = useInView({
     threshold: 0.2,
@@ -15,25 +21,10 @@ export default function Contact() {
   });
   const { t } = useTranslation();
 
-  const sendEmail = async (formData: EmailTemplateProps) => {
+  const sendEmail = async (formData: ContactEmailData) => {
+    setIsSubmitting(true);
+
     try {
-      if (formData.message.trim().length < 10) {
-        toast.warning(t('validation.messageMin'));
-        return;
-      }
-
-      if (formData.name.trim().length < 3) {
-        toast.warning(t('validation.nameMin'));
-        return;
-      }
-
-      if (!formData.email || !formData.email.includes('@')) {
-        toast.warning(t('validation.emailInvalid'));
-        return;
-      }
-
-      setIsSubmitting(true);
-
       const res = await fetch("/api/send", {
         method: "POST",
         headers: {
@@ -42,18 +33,21 @@ export default function Contact() {
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
-
-      if (res.status === 200) {
+      if (res.ok) {
         reset();
-        toast.success(data.message || t('validation.emailSuccess'));
+        toast.success(t('validation.emailSuccess'));
+        return;
+      }
+
+      // O corpo pode não ser JSON se a resposta vier do firewall, e não da API
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 429 && data.retryAfter) {
+        toast.error(`${t('validation.rateLimitError')} ${data.retryAfter} ${t('validation.minutes')}.`);
       } else if (res.status === 429) {
-        const retryAfter = data.retryAfter || '?';
-        toast.error(`${t('validation.rateLimitError')} ${retryAfter} ${t('validation.minutes')}.`);
-      } else if (res.status === 400) {
-        toast.error(data.error || t('validation.invalidData'));
+        toast.error(t('apiErrors.RATE_LIMITED'));
       } else {
-        toast.error(data.error || t('validation.emailError'));
+        toast.error(t(`apiErrors.${data.code}`, t('validation.emailError')));
       }
     } catch (err) {
       toast.error(t('validation.connectionError'));
@@ -62,6 +56,22 @@ export default function Contact() {
       setIsSubmitting(false);
     }
   };
+
+  const fieldProps = (name: keyof ContactEmailData) => ({
+    id: `contact-${name}`,
+    className: `${styles.input} ${errors[name] ? styles.inputError : ''}`,
+    'aria-required': true,
+    'aria-invalid': Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `contact-${name}-error` : undefined,
+    disabled: isSubmitting,
+  });
+
+  const renderError = (name: keyof ContactEmailData) =>
+    errors[name] && (
+      <p id={`contact-${name}-error`} className={styles.fieldError} role="alert">
+        {t(errors[name]?.message ?? '')}
+      </p>
+    );
 
   return (
     <section id="contato" className={styles.contactSection} ref={ref}>
@@ -116,53 +126,62 @@ export default function Contact() {
           {/* Right Side - Form */}
           <div className={`${styles.formContainer} ${inView ? styles.slideInRight : ''}`}>
             <form
-              onSubmit={handleSubmit((formData) => {
-                sendEmail(formData as EmailTemplateProps);
-              })}
+              onSubmit={handleSubmit(sendEmail)}
+              noValidate
               className={styles.form}
             >
               {/* Name Input */}
               <div className={styles.formGroup}>
-                <label className={styles.label}>
+                <label className={styles.label} htmlFor="contact-name">
                   {t('contact.labelName')}
                   <span className={styles.required}>*</span>
                 </label>
                 <input
-                  {...register("name", { required: true, minLength: 3 })}
-                  className={styles.input}
+                  {...register("name", {
+                    validate: lengthBetween(LIMITS.nameMin, LIMITS.nameMax, 'validation.nameLength'),
+                  })}
+                  {...fieldProps("name")}
+                  autoComplete="name"
                   placeholder={t('contact.placeholderName')}
-                  disabled={isSubmitting}
                 />
+                {renderError("name")}
               </div>
 
               {/* Email Input */}
               <div className={styles.formGroup}>
-                <label className={styles.label}>
+                <label className={styles.label} htmlFor="contact-email">
                   {t('contact.labelEmail')}
                   <span className={styles.required}>*</span>
                 </label>
                 <input
-                  {...register("email", { required: true })}
+                  {...register("email", {
+                    validate: (value) =>
+                      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) || 'validation.emailInvalid',
+                  })}
+                  {...fieldProps("email")}
                   type="email"
-                  className={styles.input}
+                  autoComplete="email"
                   placeholder={t('contact.placeholderEmail')}
-                  disabled={isSubmitting}
                 />
+                {renderError("email")}
               </div>
 
               {/* Message Input */}
               <div className={styles.formGroup}>
-                <label className={styles.label}>
+                <label className={styles.label} htmlFor="contact-message">
                   {t('contact.labelMessage')}
                   <span className={styles.required}>*</span>
                 </label>
                 <textarea
-                  {...register("message", { required: true, minLength: 10 })}
-                  className={`${styles.input} ${styles.textarea}`}
+                  {...register("message", {
+                    validate: lengthBetween(LIMITS.messageMin, LIMITS.messageMax, 'validation.messageLength'),
+                  })}
+                  {...fieldProps("message")}
+                  className={`${styles.input} ${styles.textarea} ${errors.message ? styles.inputError : ''}`}
                   placeholder={t('contact.placeholderMessage')}
                   rows={5}
-                  disabled={isSubmitting}
                 />
+                {renderError("message")}
               </div>
 
               {/* Submit Button */}

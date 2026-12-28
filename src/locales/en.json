@@ -1,4 +1,8 @@
 {
+  "seo": {
+    "title": "Bruno Charnock | .NET Developer",
+    "description": "Portfolio of Bruno Charnock, a .NET developer based in São Paulo, Brazil. Experienced in C#, .NET Core, APIs and scalable software architecture."
+  },
   "nav": {
     "about": "About",
     "projects": "Projects",
@@ -35,8 +39,7 @@
     "noDescription": "No description available",
     "retry": "Try again",
     "viewMore": "View more on GitHub",
-    "errorLoad": "Unable to load projects. Please try again later.",
-    "errorNoRepos": "No valid repositories found"
+    "errorLoad": "Unable to load projects. Please try again later."
   },
   "contact": {
     "title": "Get in Touch",
@@ -62,14 +65,22 @@
     "using": "using Next.js & TypeScript"
   },
   "validation": {
-    "messageMin": "Your message must have at least 10 characters.",
-    "nameMin": "Name must have more than 2 letters",
-    "emailInvalid": "Please enter a valid email",
+    "nameLength": "Your name must be between 2 and 100 characters long.",
+    "emailInvalid": "Please enter a valid email.",
+    "messageLength": "Your message must be between 10 and 5000 characters long.",
     "emailSuccess": "Email sent successfully!",
     "emailError": "Could not send email.",
     "connectionError": "Connection error. Check your internet and try again.",
     "rateLimitError": "Too many attempts. Try again in",
-    "minutes": "minutes",
-    "invalidData": "Invalid data. Please check the fields and try again."
+    "minutes": "minutes"
+  },
+  "apiErrors": {
+    "INVALID_BODY": "Invalid data. Please check the fields and try again.",
+    "NAME_INVALID": "Your name must be between 2 and 100 characters long.",
+    "EMAIL_INVALID": "Please enter a valid email.",
+    "MESSAGE_INVALID": "Your message must be between 10 and 5000 characters long.",
+    "RATE_LIMITED": "Too many attempts. Please try again later.",
+    "SERVER_CONFIG": "Sending is currently unavailable. Please write to my email directly.",
+    "SEND_FAILED": "Could not send the email. Please try again later."
   }
 }

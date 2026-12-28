@@ -7,7 +7,9 @@ export default function LandingPage() {
   const { t } = useTranslation();
 
   useEffect(() => {
-    setIsVisible(true);
+    // No próximo frame, para a transição partir do estado oculto
+    const frame = requestAnimationFrame(() => setIsVisible(true));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (

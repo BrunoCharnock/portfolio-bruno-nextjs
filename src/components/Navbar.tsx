@@ -11,14 +11,18 @@ export default function Navbar() {
   const { t } = useTranslation();
 
   useEffect(() => {
-    setIsVisible(true);
+    // No próximo frame, para a transição partir do estado oculto
+    const frame = requestAnimationFrame(() => setIsVisible(true));
 
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
 
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const handleLogoClick = () => {

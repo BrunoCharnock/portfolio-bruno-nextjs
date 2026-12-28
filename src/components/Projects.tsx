@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { useTranslation } from "@/hooks/useTranslation";
 import { fetchProjects, type Project } from "@/lib/github";
@@ -11,8 +11,8 @@ interface ProjectsProps {
 
 export default function Projects({ initialProjects = null }: ProjectsProps) {
   const [fetchedProjects, setFetchedProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(!initialProjects);
-  const [error, setError] = useState(false);
+  const [status, setStatus] = useState<'loading' | 'error' | 'done'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const { ref, inView } = useInView({
     threshold: 0.1,
     triggerOnce: true
@@ -22,27 +22,35 @@ export default function Projects({ initialProjects = null }: ProjectsProps) {
   const hasInitialProjects = Boolean(initialProjects);
   const projects = initialProjects ?? fetchedProjects;
 
-  const loadProjects = useCallback(async () => {
-    setLoading(true);
-    setError(false);
-    try {
-      setFetchedProjects(await fetchProjects());
-    } catch (err) {
-      console.error("Error fetching repositories:", err);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loading = !hasInitialProjects && status === 'loading';
+  const error = !hasInitialProjects && status === 'error';
 
   useEffect(() => {
-    if (hasInitialProjects) {
-      setLoading(false);
-      setError(false);
-    } else {
-      loadProjects();
-    }
-  }, [hasInitialProjects, loadProjects]);
+    if (hasInitialProjects) return;
+
+    let active = true;
+
+    fetchProjects()
+      .then((result) => {
+        if (!active) return;
+        setFetchedProjects(result);
+        setStatus('done');
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error("Error fetching repositories:", err);
+        setStatus('error');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [hasInitialProjects, attempt]);
+
+  const handleRetry = () => {
+    setStatus('loading');
+    setAttempt((current) => current + 1);
+  };
 
   return (
     <section id="projetos" className={styles.projectsSection} ref={ref}>
@@ -76,7 +84,7 @@ export default function Projects({ initialProjects = null }: ProjectsProps) {
             </div>
             <p className={styles.errorText}>{t('projects.errorLoad')}</p>
             <button
-              onClick={loadProjects}
+              onClick={handleRetry}
               className={styles.retryButton}
             >
               {t('projects.retry')}

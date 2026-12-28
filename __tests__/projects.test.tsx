@@ -10,6 +10,16 @@ jest.mock('react-intersection-observer', () => ({
   }),
 }));
 
+// Mock do next/router (usado pelo useTranslation)
+jest.mock('next/router', () => ({
+  useRouter: () => ({
+    locale: 'pt-br',
+    locales: ['pt-br', 'en'],
+    asPath: '/',
+    push: jest.fn(),
+  }),
+}));
+
 // Mock do fetch global
 global.fetch = jest.fn();
 

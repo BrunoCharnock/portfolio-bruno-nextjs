@@ -37,6 +37,10 @@ describe('Traduções', () => {
 
     expect(html).toContain(messages.landing.greeting);
     expect(html).toContain(messages.projects.loading);
+    Object.values(messages.projects.featured).forEach(({ title, description }) => {
+      expect(html).toContain(title);
+      expect(html).toContain(description);
+    });
     expect(html).toContain(messages.contact.submit);
 
     const leakedKeys = flattenKeys(messages).filter((key) => html.includes(key));

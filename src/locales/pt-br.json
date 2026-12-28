@@ -36,6 +36,30 @@
   },
   "projects": {
     "title": "Projetos",
+    "featuredSubtitle": "Trabalhos que mostram o que faço hoje",
+    "featured": {
+      "voice": {
+        "context": "Profissional, em equipe",
+        "title": "Plataforma de agentes de voz",
+        "description": "Agentes de IA que atendem ligações em tempo real, consultam sistemas durante a conversa e transferem para uma pessoa quando necessário. Contribuo com telefonia, transferências, gravações e o portal de gestão."
+      },
+      "notifications": {
+        "context": "Profissional",
+        "title": "Central de notificações operacionais",
+        "description": "Monitora dados e APIs e envia alertas por email e chat, com fluxos agendados e regras configuráveis. Trabalho da API e do processamento em fila à interface, incluindo segurança e testes."
+      },
+      "legacy": {
+        "context": "Profissional",
+        "title": "Modernização de sistema legado",
+        "description": "Evolução de um sistema corporativo para uma API em .NET e uma interface em React. A entrega é feita em fases, para a versão nova conviver com a antiga durante a transição."
+      },
+      "homelab": {
+        "context": "Projeto pessoal",
+        "title": "Equipe de agentes no homelab",
+        "description": "Uma agente coordenadora recebe pedidos por texto ou áudio no Telegram e aciona agentes especializados em servidor, desenvolvimento, pesquisa e organização de informações."
+      }
+    },
+    "githubTitle": "Open source",
     "subtitle": "Alguns dos meus projetos open-source no GitHub",
     "loading": "Carregando projetos...",
     "noDescription": "Sem descrição disponível",

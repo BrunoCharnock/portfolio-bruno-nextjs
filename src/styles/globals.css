@@ -20,6 +20,8 @@
 
 html, body {
   overflow-x: hidden;
+  /* clip não cria área de rolagem: só o documento rola, e nunca para o lado */
+  overflow-x: clip;
   -ms-overflow-style: none;
   scrollbar-width: none;
   scroll-behavior: smooth;
@@ -40,8 +42,8 @@ body {
     linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
   background-size: 100% 100%, 50px 50px, 50px 50px;
   background-attachment: fixed;
-  width: 100vw;
-  height: 110vh;
+  width: 100%;
+  min-height: 100vh;
   position: relative;
 }
 
@@ -164,6 +166,10 @@ body::after {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.wrapper > section {
+  max-width: 100%;
 }
 
 /* Mantém nos avisos a aparência do react-toastify 9 */

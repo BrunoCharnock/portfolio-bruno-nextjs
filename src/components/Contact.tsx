@@ -105,7 +105,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <div className={styles.infoLabel}>Email</div>
-                  <div className={styles.infoValue}>bruno.ccharnock@gmail.com</div>
+                  <div className={styles.infoValue}>bruno.ccharnock<wbr />@gmail.com</div>
                 </div>
               </div>
 

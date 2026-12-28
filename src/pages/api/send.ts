@@ -1,140 +1,106 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { EmailTemplate } from "../../components/email-template";
 import { Resend } from "resend";
-import validator from 'validator';
+import validator from "validator";
+import { buildContactEmail } from "@/lib/contact-email";
+import { CONTACT_LIMITS as LIMITS } from "@/lib/contact-limits";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-// Limites de tamanho
-const MAX_NAME_LENGTH = 100;
-const MAX_EMAIL_LENGTH = 254;
-const MAX_MESSAGE_LENGTH = 5000;
-const MIN_MESSAGE_LENGTH = 10;
-const MIN_NAME_LENGTH = 2;
+// O site traduz pelo `code`; `error` é a descrição legível para quem chama a API
+function fail(res: NextApiResponse, status: number, code: string, error: string) {
+  return res.status(status).json({ code, error });
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Método não permitido' });
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return fail(res, 405, "METHOD_NOT_ALLOWED", "Método não permitido");
   }
 
   try {
-    let parsedBody;
+    let body = req.body;
 
-    if (typeof req.body === 'string') {
+    if (typeof body === "string") {
       try {
-        parsedBody = JSON.parse(req.body);
-      } catch (parseError) {
-        return res.status(400).json({ error: 'Formato JSON inválido' });
+        body = JSON.parse(body);
+      } catch {
+        return fail(res, 400, "INVALID_BODY", "Formato JSON inválido");
       }
-    } else {
-      parsedBody = req.body;
     }
 
-    const { name, email, message } = parsedBody;
+    if (!body || typeof body !== "object") {
+      return fail(res, 400, "INVALID_BODY", "Corpo da requisição inválido.");
+    }
+
+    const { name, email, message } = body;
 
     if (!name || typeof name !== "string") {
-      return res.status(400).json({ error: "Nome é obrigatório." });
+      return fail(res, 400, "NAME_INVALID", "Nome é obrigatório.");
     }
 
-    const trimmedName = name.trim();
+    // Remove caracteres de controle para impedir injeção de cabeçalhos no assunto
+    const cleanName = name.replace(/[\x00-\x1F\x7F]/g, "").trim();
 
-    if (trimmedName.length < MIN_NAME_LENGTH) {
-      return res.status(400).json({
-        error: `Nome deve ter pelo menos ${MIN_NAME_LENGTH} caracteres.`
-      });
+    if (cleanName.length < LIMITS.nameMin) {
+      return fail(res, 400, "NAME_INVALID", `Nome deve ter pelo menos ${LIMITS.nameMin} caracteres.`);
     }
 
-    if (trimmedName.length > MAX_NAME_LENGTH) {
-      return res.status(400).json({
-        error: `Nome não pode exceder ${MAX_NAME_LENGTH} caracteres.`
-      });
-    }
-
-    const sanitizedName = trimmedName.replace(/[\r\n\t\x00-\x1F\x7F]/g, '');
-
-    if (sanitizedName.length === 0) {
-      return res.status(400).json({ error: "Nome contém apenas caracteres inválidos." });
+    if (cleanName.length > LIMITS.nameMax) {
+      return fail(res, 400, "NAME_INVALID", `Nome não pode exceder ${LIMITS.nameMax} caracteres.`);
     }
 
     if (!email || typeof email !== "string") {
-      return res.status(400).json({ error: "Email é obrigatório." });
+      return fail(res, 400, "EMAIL_INVALID", "Email é obrigatório.");
     }
 
-    const trimmedEmail = email.trim();
+    const cleanEmail = email.trim();
 
-    if (trimmedEmail.length > MAX_EMAIL_LENGTH) {
-      return res.status(400).json({ error: "Email muito longo." });
+    if (cleanEmail.length > LIMITS.emailMax) {
+      return fail(res, 400, "EMAIL_INVALID", "Email muito longo.");
     }
 
-    if (!validator.isEmail(trimmedEmail)) {
-      return res.status(400).json({ error: "Email inválido." });
-    }
-
-    const normalizedEmail = validator.normalizeEmail(trimmedEmail) || trimmedEmail.toLowerCase();
-
-    if (!normalizedEmail) {
-      return res.status(400).json({ error: "Email inválido após normalização." });
+    if (!validator.isEmail(cleanEmail)) {
+      return fail(res, 400, "EMAIL_INVALID", "Email inválido.");
     }
 
     if (!message || typeof message !== "string") {
-      return res.status(400).json({ error: "Mensagem é obrigatória." });
+      return fail(res, 400, "MESSAGE_INVALID", "Mensagem é obrigatória.");
     }
 
-    const trimmedMessage = message.trim();
+    const cleanMessage = message.trim();
 
-    if (trimmedMessage.length < MIN_MESSAGE_LENGTH) {
-      return res.status(400).json({
-        error: `Mensagem deve ter pelo menos ${MIN_MESSAGE_LENGTH} caracteres.`
-      });
+    if (cleanMessage.length < LIMITS.messageMin) {
+      return fail(res, 400, "MESSAGE_INVALID", `Mensagem deve ter pelo menos ${LIMITS.messageMin} caracteres.`);
     }
 
-    if (trimmedMessage.length > MAX_MESSAGE_LENGTH) {
-      return res.status(400).json({
-        error: `Mensagem não pode exceder ${MAX_MESSAGE_LENGTH} caracteres.`
-      });
+    if (cleanMessage.length > LIMITS.messageMax) {
+      return fail(res, 400, "MESSAGE_INVALID", `Mensagem não pode exceder ${LIMITS.messageMax} caracteres.`);
     }
 
-    // Validar variáveis de ambiente críticas
-    if (!process.env.RESEND_API_KEY) {
-      console.error('[API /send] RESEND_API_KEY não configurada');
-      return res.status(500).json({
-        error: "Configuração do servidor incompleta. Entre em contato com o administrador."
-      });
+    const apiKey = process.env.RESEND_API_KEY;
+
+    if (!apiKey) {
+      console.error("[API /send] RESEND_API_KEY não configurada");
+      return fail(res, 500, "SERVER_CONFIG", "Configuração do servidor incompleta. Entre em contato com o administrador.");
     }
 
-    const response = await resend.emails.send({
+    // Criado aqui, e não no módulo, porque o construtor lança erro sem a chave
+    const resend = new Resend(apiKey);
+
+    const { data, error } = await resend.emails.send({
       from: process.env.EMAIL_FROM || "onboarding@resend.dev",
       to: process.env.CONTACT_EMAIL || "bruno.ccharnock@gmail.com",
-      subject: `${sanitizedName} entrou em contato via Web Portfólio`,
-      react: EmailTemplate({
-        name: sanitizedName,
-        message: trimmedMessage,
-        email: normalizedEmail
-      }),
+      replyTo: cleanEmail,
+      subject: `${cleanName} entrou em contato via Web Portfólio`,
+      ...buildContactEmail({ name: cleanName, email: cleanEmail, message: cleanMessage }),
     });
 
-    if (response && response.data && response.data.id) {
-      return res.status(200).json({
-        message: "Email enviado com sucesso!",
-        id: response.data.id
-      });
-    } else if (response && response.error) {
-      console.error('[API /send] Erro Resend:', JSON.stringify(response.error, null, 2));
-      return res.status(500).json({
-        error: "Erro ao enviar email. Tente novamente mais tarde.",
-        details: process.env.NODE_ENV === 'development' ? response.error : undefined
-      });
-    } else {
-      console.error('[API /send] Resend retornou resposta inesperada:', JSON.stringify(response, null, 2));
-      return res.status(500).json({
-        error: "Erro ao enviar email. Tente novamente mais tarde."
-      });
+    if (error || !data?.id) {
+      console.error("[API /send] Erro Resend:", JSON.stringify(error));
+      return fail(res, 500, "SEND_FAILED", "Erro ao enviar email. Tente novamente mais tarde.");
     }
 
+    return res.status(200).json({ message: "Email enviado com sucesso!", id: data.id });
   } catch (error) {
-    console.error('[API /send] Erro ao processar requisição:', error);
-    return res.status(500).json({
-      error: "Erro interno do servidor. Tente novamente mais tarde."
-    });
+    console.error("[API /send] Erro ao processar requisição:", error);
+    return fail(res, 500, "SEND_FAILED", "Erro interno do servidor. Tente novamente mais tarde.");
   }
 }

@@ -1,4 +1,8 @@
 {
+  "seo": {
+    "title": "Bruno Charnock | Desenvolvedor .NET",
+    "description": "Portfólio de Bruno Charnock, desenvolvedor .NET em São Paulo. Experiência com C#, .NET Core, APIs e arquitetura de software escalável."
+  },
   "nav": {
     "about": "Sobre",
     "projects": "Projetos",
@@ -35,8 +39,7 @@
     "noDescription": "Sem descrição disponível",
     "retry": "Tentar novamente",
     "viewMore": "Ver mais no GitHub",
-    "errorLoad": "Não foi possível carregar os projetos. Tente novamente mais tarde.",
-    "errorNoRepos": "Nenhum repositório válido encontrado"
+    "errorLoad": "Não foi possível carregar os projetos. Tente novamente mais tarde."
   },
   "contact": {
     "title": "Entre em Contato",
@@ -62,14 +65,22 @@
     "using": "usando Next.js & TypeScript"
   },
   "validation": {
-    "messageMin": "Sua mensagem precisa ter pelo menos 10 caracteres.",
-    "nameMin": "O nome precisa ter mais de 2 letras",
-    "emailInvalid": "Por favor, insira um email válido",
+    "nameLength": "O nome precisa ter entre 2 e 100 caracteres.",
+    "emailInvalid": "Por favor, insira um email válido.",
+    "messageLength": "Sua mensagem precisa ter entre 10 e 5000 caracteres.",
     "emailSuccess": "Email enviado com sucesso!",
     "emailError": "Não foi possível enviar o email.",
     "connectionError": "Erro de conexão. Verifique sua internet e tente novamente.",
     "rateLimitError": "Muitas tentativas. Tente novamente em",
-    "minutes": "minutos",
-    "invalidData": "Dados inválidos. Verifique os campos e tente novamente."
+    "minutes": "minutos"
+  },
+  "apiErrors": {
+    "INVALID_BODY": "Dados inválidos. Verifique os campos e tente novamente.",
+    "NAME_INVALID": "O nome precisa ter entre 2 e 100 caracteres.",
+    "EMAIL_INVALID": "Por favor, insira um email válido.",
+    "MESSAGE_INVALID": "Sua mensagem precisa ter entre 10 e 5000 caracteres.",
+    "RATE_LIMITED": "Muitas tentativas. Tente novamente mais tarde.",
+    "SERVER_CONFIG": "O envio está indisponível no momento. Escreva direto para o meu email.",
+    "SEND_FAILED": "Não foi possível enviar o email. Tente novamente mais tarde."
   }
 }

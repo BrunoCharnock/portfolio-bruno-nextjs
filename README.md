@@ -6,6 +6,7 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 
 - **Responsive Design** - Fully responsive layout that works on all devices
 - **Dynamic Projects** - Automatically fetches and displays GitHub repositories
+- **Two Languages** - Portuguese and English, with localized SEO metadata
 - **Contact Form** - Integrated email functionality using Resend API
 - **Type Safety** - Built with TypeScript for better code quality
 - **Security First** - Comprehensive security headers and input validation
@@ -27,33 +28,39 @@ A modern, responsive portfolio website built with Next.js, TypeScript, and Tailw
 
 ```
 portfolio-bruno-nextjs/
+├── .github/workflows/ci.yml     # Lint, tests and build on every push/PR
+├── __tests__/                   # Jest tests
+├── public/                      # favicon, robots.txt, sitemap.xml
 ├── src/
-│   ├── components/
-│   │   ├── email-template.tsx    # Email template for contact form
-│   │   └── images/               # Image assets
-│   ├── pages/
-│   │   ├── api/
-│   │   │   ├── send.ts          # Contact form API endpoint
-│   │   │   └── hello.ts         # Sample API endpoint
-│   │   ├── about.tsx            # About section
-│   │   ├── contact.tsx          # Contact form section
-│   │   ├── footer.tsx           # Footer component
-│   │   ├── landingpage.tsx      # Hero/landing section
-│   │   ├── navbar.tsx           # Navigation bar
-│   │   ├── projects.tsx         # GitHub projects showcase
-│   │   ├── index.tsx            # Main page
-│   │   ├── _app.tsx             # App wrapper
-│   │   └── _document.tsx        # HTML document structure
-│   ├── styles/                  # CSS modules for each component
-│   └── proxy.ts                 # Proxy utilities
-├── __tests__/                   # Test files
-├── public/                      # Static assets
-├── .env.local                   # Environment variables (not in git)
-├── next.config.js              # Next.js configuration with security headers
-├── tailwind.config.ts          # Tailwind CSS configuration
-├── tsconfig.json               # TypeScript configuration
-└── jest.config.js              # Jest testing configuration
+│   ├── components/              # Page sections, Seo and LanguageSwitcher
+│   ├── hooks/useTranslation.ts  # Texts for the current locale
+│   ├── lib/
+│   │   ├── contact-email.ts     # HTML/text body of the contact email
+│   │   ├── contact-limits.ts    # Limits shared by the form and the API
+│   │   ├── github.ts            # GitHub repositories
+│   │   └── site.ts              # Site URL and name
+│   ├── locales/                 # pt-br.json and en.json
+│   ├── pages/                   # Public routes only: / and /api/send
+│   ├── styles/                  # Global styles and CSS modules
+│   └── proxy.ts                 # Rate limit for /api/send
+├── .env.example                 # Environment variables template
+├── eslint.config.mjs
+└── next.config.js               # i18n and security headers
 ```
+
+## ⚙️ Environment Variables
+
+Copy `.env.example` to `.env.local` and fill it in:
+
+| Variable | Description |
+|----------|-------------|
+| `RESEND_API_KEY` | Resend API key, required to send emails |
+| `EMAIL_FROM` | Sender, on a domain verified in Resend |
+| `CONTACT_EMAIL` | Inbox that receives the messages |
+
+## 🌍 Languages
+
+Portuguese (default, `/`) and English (`/en`). Edit the texts in `src/locales`; a test fails if the two files have different keys.
 
 ## 📜 Available Scripts
 
@@ -78,8 +85,8 @@ This project implements several security best practices:
 - **Referrer-Policy** - Controls referrer information
 - **Permissions-Policy** - Restricts browser features (camera, microphone, geolocation)
 - **Input Validation** - Server-side validation for all form inputs
-- **Sanitization** - XSS prevention on user-generated content
-- **Rate Limiting Ready** - Architecture supports rate limiting implementation
+- **Output Escaping** - User content is escaped by React and in the contact email
+- **Rate Limiting** - 5 emails per hour per IP, counted in memory per server instance. For a global limit on Vercel, add a rate limit rule for `/api/send` in the Vercel Firewall
 
 Security headers are configured in [next.config.js](next.config.js).
 
@@ -87,12 +94,10 @@ Security headers are configured in [next.config.js](next.config.js).
 
 The contact form uses the Resend API to send emails. Key features:
 
-- Client-side validation using React Hook Form
-- Server-side validation with strict input constraints
-- Email sanitization and normalization
-- XSS protection with input sanitization
-- Toast notifications for user feedback
-- Comprehensive error handling
+- Same limits on the form and on the API
+- Errors shown next to each field, in the current language
+- The API returns error codes (`apiErrors` in the locale files) that the site translates
+- Replies go straight to the visitor (`replyTo`)
 
 ### Form Validation Rules
 
@@ -102,14 +107,9 @@ The contact form uses the Resend API to send emails. Key features:
 
 ## 🎯 Projects Section
 
-Dynamically fetches public repositories from GitHub and displays them with:
+Public repositories are fetched from GitHub on the server and revalidated every hour, sorted by most recent push. Forks and the profile repository are ignored.
 
-- Repository name and description
-- Programming language
-- Star and fork counts
-- Direct links to GitHub repos
-- XSS protection with sanitization
-- Error handling and loading states
+If GitHub fails during the build, the browser fetches the list instead. If it fails during revalidation, the last valid page stays online.
 
 ## 🧪 Testing
 
@@ -126,7 +126,4 @@ npm run test:coverage
 npm run test:watch
 ```
 
-Tests are located in the `__tests__/` directory and cover:
-- Projects component and GitHub API integration
-- Contact form API endpoint validation
-- Input sanitization functions
+See [TESTING.md](TESTING.md) for what is covered.

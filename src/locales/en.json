@@ -1,4 +1,8 @@
 {
+  "seo": {
+    "title": "Bruno Charnock | .NET Developer",
+    "description": "Portfolio of Bruno Charnock, a .NET developer based in São Paulo, Brazil. Experienced in C#, .NET Core, APIs and scalable software architecture."
+  },
   "nav": {
     "about": "About",
     "projects": "Projects",

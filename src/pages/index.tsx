@@ -1,16 +1,15 @@
-import Contact from "@/pages/contact";
-import About from "@/pages/about";
-import Navbar from "@/pages/navbar";
-import LandingPage from "@/pages/landingpage";
-import Footer from "@/pages/footer";
-import { Inter } from "next/font/google";
-import { useEffect, useRef } from "react";
-import Projects from "./projects";
-const inter = Inter({ subsets: ["latin"] });
+import About from "@/components/About";
+import Contact from "@/components/Contact";
+import Footer from "@/components/Footer";
+import LandingPage from "@/components/LandingPage";
+import Navbar from "@/components/Navbar";
+import Projects from "@/components/Projects";
+import Seo from "@/components/Seo";
 
-export default function Home(props: any) {
+export default function Home() {
   return (
     <>
+      <Seo />
       <Navbar />
       <div className="body">
         <div className="wrapper">

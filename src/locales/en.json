@@ -36,6 +36,30 @@
   },
   "projects": {
     "title": "Projects",
+    "featuredSubtitle": "Work that shows what I do today",
+    "featured": {
+      "voice": {
+        "context": "Professional, team project",
+        "title": "Voice agent platform",
+        "description": "AI agents that answer calls in real time, query systems during the conversation and hand over to a person when needed. I contribute to telephony, transfers, recordings and the management portal."
+      },
+      "notifications": {
+        "context": "Professional",
+        "title": "Operational notification hub",
+        "description": "Monitors data and APIs and sends alerts by email and chat, with scheduled flows and configurable rules. I work from the API and queue processing to the interface, including security and tests."
+      },
+      "legacy": {
+        "context": "Professional",
+        "title": "Legacy system modernization",
+        "description": "Moving an enterprise system to a .NET API and a React interface. Delivery happens in phases, so the new version can run alongside the old one during the transition."
+      },
+      "homelab": {
+        "context": "Personal project",
+        "title": "Homelab agent team",
+        "description": "A coordinator agent takes requests by text or audio on Telegram and calls on agents specialized in server care, development, research and organizing information."
+      }
+    },
+    "githubTitle": "Open source",
     "subtitle": "Some of my open-source projects on GitHub",
     "loading": "Loading projects...",
     "noDescription": "No description available",

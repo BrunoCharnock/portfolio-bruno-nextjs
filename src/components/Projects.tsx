@@ -4,6 +4,14 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { fetchProjects, type Project } from "@/lib/github";
 import styles from "@/styles/projects.module.css";
 
+/** Textos em `projects.featured.<id>` nos arquivos de idioma */
+const FEATURED_PROJECTS = [
+  { id: 'voice', technologies: ['.NET', 'React', 'SIP', 'WebSocket', 'Azure OpenAI'] },
+  { id: 'notifications', technologies: ['.NET', 'React', 'RabbitMQ', 'Redis', 'SQL Server'] },
+  { id: 'legacy', technologies: ['.NET', 'React', 'TypeScript', 'SQL Server'] },
+  { id: 'homelab', technologies: ['Claude Code', 'Telegram', 'Docker', 'Linux'] }
+];
+
 interface ProjectsProps {
   /** Projetos vindos do servidor; sem eles, a busca é feita no navegador */
   initialProjects?: Project[] | null;
@@ -60,8 +68,36 @@ export default function Projects({ initialProjects = null }: ProjectsProps) {
           <h2 className={styles.heading}>{t('projects.title')}</h2>
           <div className={styles.headingLine}></div>
           <p className={styles.subheading}>
-            {t('projects.subtitle')}
+            {t('projects.featuredSubtitle')}
           </p>
+        </div>
+
+        {/* Featured Projects */}
+        <div className={styles.featuredGrid}>
+          {FEATURED_PROJECTS.map(({ id, technologies }, index) => (
+            <article
+              key={id}
+              className={`${styles.featuredCard} ${inView ? styles.projectCardVisible : ''}`}
+              style={{ animationDelay: `${index * 0.1}s` }}
+            >
+              <p className={styles.featuredContext}>{t(`projects.featured.${id}.context`)}</p>
+              <h3 className={styles.projectTitle}>{t(`projects.featured.${id}.title`)}</h3>
+              <p className={styles.featuredDescription}>
+                {t(`projects.featured.${id}.description`)}
+              </p>
+              <ul className={styles.technologies}>
+                {technologies.map((technology) => (
+                  <li key={technology} className={styles.technology}>{technology}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        {/* GitHub Projects */}
+        <div className={styles.githubHeading}>
+          <h3 className={styles.githubTitle}>{t('projects.githubTitle')}</h3>
+          <p className={styles.subheading}>{t('projects.subtitle')}</p>
         </div>
 
         {/* Loading State */}

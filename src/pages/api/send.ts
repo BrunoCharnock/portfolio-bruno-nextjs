@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { EmailTemplate } from "../../components/email-template";
+import { buildContactEmail } from "@/lib/contact-email";
 import { Resend } from "resend";
 import validator from 'validator';
 
@@ -106,7 +106,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       from: process.env.EMAIL_FROM || "onboarding@resend.dev",
       to: process.env.CONTACT_EMAIL || "bruno.ccharnock@gmail.com",
       subject: `${sanitizedName} entrou em contato via Web Portfólio`,
-      react: EmailTemplate({
+      ...buildContactEmail({
         name: sanitizedName,
         message: trimmedMessage,
         email: normalizedEmail

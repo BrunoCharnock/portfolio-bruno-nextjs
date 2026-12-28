@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { useInView } from "react-intersection-observer";
 import { useTranslation } from "@/hooks/useTranslation";
-import { EmailTemplateProps } from "@/components/email-template";
+import type { ContactEmailData } from "@/lib/contact-email";
 import styles from "@/styles/contact.module.css";
 
 export default function Contact() {
@@ -15,7 +15,7 @@ export default function Contact() {
   });
   const { t } = useTranslation();
 
-  const sendEmail = async (formData: EmailTemplateProps) => {
+  const sendEmail = async (formData: ContactEmailData) => {
     try {
       if (formData.message.trim().length < 10) {
         toast.warning(t('validation.messageMin'));
@@ -117,7 +117,7 @@ export default function Contact() {
           <div className={`${styles.formContainer} ${inView ? styles.slideInRight : ''}`}>
             <form
               onSubmit={handleSubmit((formData) => {
-                sendEmail(formData as EmailTemplateProps);
+                sendEmail(formData as ContactEmailData);
               })}
               className={styles.form}
             >

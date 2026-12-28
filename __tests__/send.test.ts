@@ -20,17 +20,6 @@ jest.mock('validator', () => ({
   normalizeEmail: jest.fn((email: string) => email.toLowerCase())
 }));
 
-// Mock do React Email Components
-jest.mock('@react-email/components', () => ({
-  Html: ({ children }: any) => children,
-  Head: () => null,
-  Body: ({ children }: any) => children,
-  Container: ({ children }: any) => children,
-  Section: ({ children }: any) => children,
-  Text: ({ children }: any) => children,
-  Hr: () => null,
-}));
-
 describe('API /api/send - Contact Form Email Handler', () => {
 
   // Helper para criar requisição de teste

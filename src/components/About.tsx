@@ -11,6 +11,10 @@ export default function About() {
 
   const skillSections = [
     {
+      category: "AI & Agents",
+      technologies: t('about.skills.ai')
+    },
+    {
       category: "Front-end",
       technologies: t('about.skills.frontend')
     },
@@ -52,6 +56,9 @@ export default function About() {
             </p>
             <p className={styles.paragraph}>
               {t('about.paragraph4')}
+            </p>
+            <p className={styles.paragraph}>
+              {t('about.paragraph5')}
             </p>
           </div>
 

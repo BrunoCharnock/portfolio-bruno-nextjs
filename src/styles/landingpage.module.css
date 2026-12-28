@@ -108,14 +108,14 @@
 /* Typing subtitle container */
 .subtitleContainer {
   margin-bottom: 2rem;
-  height: 4rem;
+  min-height: 4rem;
   display: flex;
   align-items: center;
 }
 
 @media (min-width: 768px) {
   .subtitleContainer {
-    height: 5rem;
+    min-height: 5rem;
   }
 }
 
@@ -252,10 +252,16 @@
 /* Scroll indicator */
 .scrollIndicator {
   position: absolute;
-  bottom: 3rem;
+  bottom: 1.5rem;
   left: 50%;
   transform: translateX(-50%);
   animation: bounce 1s infinite;
+}
+
+@media (min-width: 768px) {
+  .scrollIndicator {
+    bottom: 3rem;
+  }
 }
 
 @keyframes bounce {

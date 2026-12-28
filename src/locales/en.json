@@ -23,7 +23,7 @@
     "skillsTitle": "Technologies & Tools",
     "paragraph1": "I'm a software developer with a foundation in C# and .NET. Today I split my work between enterprise systems and AI agents that talk to people, query systems and hand over to a human when needed.",
     "paragraph2": "I started programming by modding games, which led me to study Game Design. Along the way, I found that what motivated me most was building well-structured systems.",
-    "paragraph3": "At Teleperformance, I contribute to a voice agent platform, develop an operational notification system and modernize legacy applications with .NET and React.",
+    "paragraph3": "At Teleperformance, I develop and maintain .NET applications used by thousands of users. I contribute to a voice agent platform, develop an operational notification system and modernize legacy systems with .NET and React.",
     "paragraph4": "I use coding agents such as Claude Code every day. I start from the specification, split delivery into stages and validate with tests and review. AI speeds up the work; the decisions and the responsibility are still mine.",
     "paragraph5": "In my homelab, I run my own services and a team of AI agents that helps me look after the server, do research and organize information through Telegram.",
     "skills": {

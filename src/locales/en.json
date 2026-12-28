@@ -1,7 +1,7 @@
 {
   "seo": {
-    "title": "Bruno Charnock | .NET Developer",
-    "description": "Portfolio of Bruno Charnock, a .NET developer based in São Paulo, Brazil. Experienced in C#, .NET Core, APIs and scalable software architecture."
+    "title": "Bruno Charnock | .NET & AI Agents Developer",
+    "description": ".NET developer based in São Paulo, Brazil. I build APIs, integrations and AI agents for production systems."
   },
   "nav": {
     "about": "About",
@@ -12,24 +12,26 @@
     "greeting": "Hi, my name is",
     "tagline": "I develop",
     "highlight": "solutions",
-    "description": ".NET Developer passionate about software engineering and real challenges. With strong expertise in C#, .NET Core, APIs and architecture patterns, I work at",
+    "description": ".NET developer focused on production systems and AI agents. I work at",
     "company": "Teleperformance",
-    "descriptionEnd": "building scalable and efficient solutions that make life easier for people and businesses.",
+    "descriptionEnd": "on APIs, integrations and real-time voice support.",
     "ctaProjects": "View Projects",
     "ctaContact": "Get in Touch"
   },
   "about": {
     "title": "About me",
     "skillsTitle": "Technologies & Tools",
-    "paragraph1": "Hello! I'm a software developer focused on .NET with hands-on experience building and evolving production systems. I enjoy working on solutions that solve real problems, always prioritizing clean code, well-thought-out architecture, and concrete impact for users.",
-    "paragraph2": "My programming journey started from my interest in modding and developing games, which led me to study Game Design. It was during this process that I discovered software development went far beyond games, and that creating well-structured, scalable, and efficient systems was something that truly motivated me.",
-    "paragraph3": "Currently, I work at Teleperformance, developing and maintaining .NET applications used by thousands of users. I work both on creating new features and on maintaining and modernizing legacy systems, as well as API integrations and participating in technical decisions focused on scalability, performance, and maintainability.",
-    "paragraph4": "I'm a tech enthusiast who loves understanding how things work under the hood. That's why, beyond professional development, I'm interested in infrastructure, automation, and homelab experiments, always seeking to deepen my technical knowledge and apply best practices that make software more reliable and sustainable over time.",
+    "paragraph1": "I'm a software developer with a foundation in C# and .NET. Today I split my work between enterprise systems and AI agents that talk to people, query systems and hand over to a human when needed.",
+    "paragraph2": "I started programming by modding games, which led me to study Game Design. Along the way, I found that what motivated me most was building well-structured systems.",
+    "paragraph3": "At Teleperformance, I contribute to a voice agent platform, develop an operational notification system and modernize legacy applications with .NET and React.",
+    "paragraph4": "I use coding agents such as Claude Code every day. I start from the specification, split delivery into stages and validate with tests and review. AI speeds up the work; the decisions and the responsibility are still mine.",
+    "paragraph5": "In my homelab, I run my own services and a team of AI agents that helps me look after the server, do research and organize information through Telegram.",
     "skills": {
-      "frontend": "HTML5, CSS3, SCSS, JavaScript (ES6+), TypeScript, Angular, React, Next.js, Tailwind CSS.",
-      "backend": "C#, .NET Framework, .NET Core / .NET, ASP.NET Core (Web API), Entity Framework, Entity Framework Core, REST APIs, microservices, system integration.",
-      "database": "SQL Server, data modeling, SQL queries and optimization.",
-      "tools": "Git, GitLab, Docker, Linux, Nginx, Cloudflare, homelab (self-hosting, automation and services), Swagger / OpenAPI, Jira, Postman, API integration and consumption, clean code and best practices."
+      "ai": "Voice agents, Azure OpenAI, ElevenLabs, MCP, Claude Code, spec-driven development.",
+      "backend": "C#, .NET 10, .NET Framework, ASP.NET Core, Entity Framework Core, REST APIs, WebSocket, RabbitMQ, microservices, system integration.",
+      "frontend": "TypeScript, JavaScript, React, Next.js, Angular, Tailwind CSS, SCSS.",
+      "database": "SQL Server, Redis, data modeling, SQL query optimization.",
+      "tools": "Git, GitLab, CI/CD, Docker, Linux, Nginx, Cloudflare, xUnit, OpenAPI, application security, homelab."
     }
   },
   "projects": {
@@ -56,7 +58,7 @@
     "submitting": "Sending..."
   },
   "footer": {
-    "tagline": ".NET Developer passionate about building elegant and scalable solutions.",
+    "tagline": ".NET software and AI agents, from idea to production.",
     "navigation": "Navigation",
     "contact": "Contact",
     "location": "São Paulo, Brazil",

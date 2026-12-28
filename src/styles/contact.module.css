@@ -74,7 +74,7 @@
 /* Content Grid */
 .contentGrid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3rem;
   align-items: start;
 }
@@ -154,9 +154,16 @@
 }
 
 .infoValue {
-  font-size: 1rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
   font-weight: 600;
   color: white;
+}
+
+@media (min-width: 640px) {
+  .infoValue {
+    font-size: 1rem;
+  }
 }
 
 /* Form Container */

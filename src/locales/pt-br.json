@@ -1,4 +1,8 @@
 {
+  "seo": {
+    "title": "Bruno Charnock | Desenvolvedor .NET",
+    "description": "Portfólio de Bruno Charnock, desenvolvedor .NET em São Paulo. Experiência com C#, .NET Core, APIs e arquitetura de software escalável."
+  },
   "nav": {
     "about": "Sobre",
     "projects": "Projetos",

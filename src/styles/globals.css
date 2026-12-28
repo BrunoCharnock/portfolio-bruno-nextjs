@@ -165,3 +165,13 @@ body::after {
   flex-direction: column;
   align-items: center;
 }
+
+/* Mantém nos avisos a aparência do react-toastify 9 */
+.Toastify__toast-container {
+  --toastify-toast-bd-radius: 4px;
+  --toastify-color-progress-bgo: 0;
+}
+
+.Toastify__toast-container .Toastify__toast {
+  box-shadow: 0 1px 10px 0 rgba(0, 0, 0, 0.1), 0 2px 15px 0 rgba(0, 0, 0, 0.05);
+}

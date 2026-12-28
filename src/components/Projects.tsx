@@ -1,107 +1,48 @@
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { useTranslation } from "@/hooks/useTranslation";
+import { fetchProjects, type Project } from "@/lib/github";
 import styles from "@/styles/projects.module.css";
 
-interface IProject {
-  id: number;
-  name: string;
-  html_url: string;
-  description: string;
-  language: string;
-  stargazers_count: number;
-  forks_count: number;
+interface ProjectsProps {
+  /** Projetos vindos do servidor; sem eles, a busca é feita no navegador */
+  initialProjects?: Project[] | null;
 }
 
-function sanitizeString(str: string | null | undefined): string {
-  if (!str) return '';
-
-  return str
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;')
-    .replace(/\//g, '&#x2F;')
-    .trim();
-}
-
-function isValidRepository(obj: unknown): obj is IProject {
-  return (
-    obj !== null &&
-    typeof obj === 'object' &&
-    'id' in obj && typeof obj.id === 'number' &&
-    'name' in obj && typeof obj.name === 'string' &&
-    'html_url' in obj && typeof obj.html_url === 'string' &&
-    'description' in obj && (obj.description === null || typeof obj.description === 'string') &&
-    'language' in obj && (obj.language === null || typeof obj.language === 'string') &&
-    'stargazers_count' in obj && typeof obj.stargazers_count === 'number' &&
-    'forks_count' in obj && typeof obj.forks_count === 'number' &&
-    obj.html_url.startsWith('https://github.com/')
-  );
-}
-
-export default function Projects() {
-  const [projects, setProjects] = useState<IProject[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export default function Projects({ initialProjects = null }: ProjectsProps) {
+  const [fetchedProjects, setFetchedProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(!initialProjects);
+  const [error, setError] = useState(false);
   const { ref, inView } = useInView({
     threshold: 0.1,
     triggerOnce: true
   });
   const { t } = useTranslation();
 
-  const fetchUserData = useCallback(async () => {
+  const hasInitialProjects = Boolean(initialProjects);
+  const projects = initialProjects ?? fetchedProjects;
+
+  const loadProjects = useCallback(async () => {
     setLoading(true);
+    setError(false);
     try {
-      const response = await fetch("https://api.github.com/users/BrunoCharnock/repos");
-
-      if (!response.ok) {
-        throw new Error(`GitHub API returned status ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data)) {
-        throw new Error('API response is not an array');
-      }
-
-      const validRepos = data
-        .filter((repo): repo is IProject => {
-          if (!isValidRepository(repo)) {
-            console.warn('Repository with invalid structure ignored:', (repo as { name?: string })?.name || 'unknown');
-            return false;
-          }
-          if (repo.name === 'BrunoCharnock') {
-            return false;
-          }
-          return true;
-        })
-        .map(repo => ({
-          ...repo,
-          name: sanitizeString(repo.name),
-          description: sanitizeString(repo.description),
-          language: sanitizeString(repo.language),
-        }));
-
-      if (validRepos.length === 0) {
-        throw new Error(t('projects.errorNoRepos'));
-      }
-
-      setProjects(validRepos);
-      setError(null);
-
+      setFetchedProjects(await fetchProjects());
     } catch (err) {
       console.error("Error fetching repositories:", err);
-      setError(t('projects.errorLoad'));
-      setProjects([]);
+      setError(true);
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
-    fetchUserData();
-  }, [fetchUserData]);
+    if (hasInitialProjects) {
+      setLoading(false);
+      setError(false);
+    } else {
+      loadProjects();
+    }
+  }, [hasInitialProjects, loadProjects]);
 
   return (
     <section id="projetos" className={styles.projectsSection} ref={ref}>
@@ -133,9 +74,9 @@ export default function Projects() {
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
               </svg>
             </div>
-            <p className={styles.errorText}>{error}</p>
+            <p className={styles.errorText}>{t('projects.errorLoad')}</p>
             <button
-              onClick={fetchUserData}
+              onClick={loadProjects}
               className={styles.retryButton}
             >
               {t('projects.retry')}

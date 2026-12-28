@@ -39,8 +39,7 @@
     "noDescription": "Sem descrição disponível",
     "retry": "Tentar novamente",
     "viewMore": "Ver mais no GitHub",
-    "errorLoad": "Não foi possível carregar os projetos. Tente novamente mais tarde.",
-    "errorNoRepos": "Nenhum repositório válido encontrado"
+    "errorLoad": "Não foi possível carregar os projetos. Tente novamente mais tarde."
   },
   "contact": {
     "title": "Entre em Contato",

@@ -39,8 +39,7 @@
     "noDescription": "No description available",
     "retry": "Try again",
     "viewMore": "View more on GitHub",
-    "errorLoad": "Unable to load projects. Please try again later.",
-    "errorNoRepos": "No valid repositories found"
+    "errorLoad": "Unable to load projects. Please try again later."
   },
   "contact": {
     "title": "Get in Touch",

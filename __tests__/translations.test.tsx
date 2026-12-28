@@ -21,7 +21,7 @@ const renderHome = (locale: string) => {
     asPath: '/',
     push: jest.fn(),
   });
-  return renderToString(<Home />);
+  return renderToString(<Home projects={null} />);
 };
 
 describe('Traduções', () => {

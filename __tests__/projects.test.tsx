@@ -75,7 +75,7 @@ describe('Projects Component', () => {
       });
     });
 
-    it('should sanitize malicious content from repository names', async () => {
+    it('should render markup in repository names as plain text', async () => {
       const mockRepos = [
         {
           id: 1,
@@ -96,11 +96,9 @@ describe('Projects Component', () => {
       render(<Projects />);
 
       await waitFor(() => {
-        // Script tags devem ser escapados
-        expect(screen.queryByText('<script>alert("XSS")</script>')).not.toBeInTheDocument();
-        // Conteúdo sanitizado deve estar presente
-        const sanitized = screen.getByText(/alert.*XSS/);
-        expect(sanitized).toBeInTheDocument();
+        // O React escapa o conteúdo: aparece como texto e não vira elemento
+        expect(screen.getByText('<script>alert("XSS")</script>')).toBeInTheDocument();
+        expect(document.querySelector('script')).toBeNull();
       });
     });
 
@@ -174,6 +172,43 @@ describe('Projects Component', () => {
         expect(screen.getByText('Repo Without Description')).toBeInTheDocument();
         expect(screen.getByText('Sem descrição disponível')).toBeInTheDocument();
       });
+    });
+  });
+
+  describe('Server Data', () => {
+    const project = {
+      id: 1,
+      name: 'Server Repo',
+      html_url: 'https://github.com/user/repo1',
+      description: 'CI/CD d\'água',
+      language: 'TypeScript',
+      stargazers_count: 0,
+      forks_count: 0,
+    };
+
+    it('should render projects from the server without calling GitHub', () => {
+      render(<Projects initialProjects={[project]} />);
+
+      expect(screen.getByText('Server Repo')).toBeInTheDocument();
+      expect(screen.getByText("CI/CD d'água")).toBeInTheDocument();
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it('should ignore forks and the profile repository', async () => {
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: true,
+        json: async () => [
+          { ...project, fork: false },
+          { ...project, id: 2, name: 'Forked Repo', fork: true },
+          { ...project, id: 3, name: 'BrunoCharnock', fork: false },
+        ],
+      });
+
+      render(<Projects />);
+
+      expect(await screen.findByText('Server Repo')).toBeInTheDocument();
+      expect(screen.queryByText('Forked Repo')).not.toBeInTheDocument();
+      expect(screen.queryByText('BrunoCharnock')).not.toBeInTheDocument();
     });
   });
 

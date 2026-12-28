@@ -1,26 +1,26 @@
 import { createMocks, RequestMethod } from 'node-mocks-http';
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { Resend } from 'resend';
 import handler from '../src/pages/api/send';
 
 // Mock do Resend
+const mockSend = jest.fn();
 jest.mock('resend', () => ({
   Resend: jest.fn().mockImplementation(() => ({
-    emails: {
-      send: jest.fn().mockResolvedValue({
-        data: { id: 'mock-email-id-123' },
-        error: null
-      })
-    }
+    emails: { send: (...args: unknown[]) => mockSend(...args) }
   }))
 }));
 
 // Mock do validator
 jest.mock('validator', () => ({
-  isEmail: jest.fn((email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
-  normalizeEmail: jest.fn((email: string) => email.toLowerCase())
+  isEmail: jest.fn((email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
 }));
 
 describe('API /api/send - Contact Form Email Handler', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSend.mockResolvedValue({ data: { id: 'mock-email-id-123' }, error: null });
+  });
 
   // Helper para criar requisição de teste
   const createTestRequest = (body: any, method: RequestMethod = 'POST') => {
@@ -48,6 +48,7 @@ describe('API /api/send - Contact Form Email Handler', () => {
 
       expect(res._getStatusCode()).toBe(405);
       expect(getResponseData(res)).toEqual({
+        code: 'METHOD_NOT_ALLOWED',
         error: 'Método não permitido'
       });
     });
@@ -158,7 +159,7 @@ describe('API /api/send - Contact Form Email Handler', () => {
       expect(res._getStatusCode()).toBe(200);
     });
 
-    it('deve normalizar email para lowercase', async () => {
+    it('deve aceitar email em maiúsculas', async () => {
       const { req, res } = createTestRequest({
         ...validData,
         email: 'JOAO@EXAMPLE.COM'
@@ -255,6 +256,36 @@ describe('API /api/send - Contact Form Email Handler', () => {
     });
   });
 
+  describe('Conteúdo enviado ao Resend', () => {
+    it('deve usar o email do visitante como replyTo, sem alterá-lo', async () => {
+      const { req, res } = createTestRequest({ ...validData, email: ' joao.silva+site@gmail.com ' });
+
+      await handler(req, res);
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({ replyTo: 'joao.silva+site@gmail.com' })
+      );
+    });
+
+    it('deve remover quebras de linha do assunto', async () => {
+      const { req, res } = createTestRequest({ ...validData, name: 'Ana\r\nBcc: x@evil.com' });
+
+      await handler(req, res);
+
+      expect(mockSend.mock.calls[0][0].subject).toBe('AnaBcc: x@evil.com entrou em contato via Web Portfólio');
+    });
+
+    it('deve retornar SEND_FAILED quando o Resend falha', async () => {
+      mockSend.mockResolvedValue({ data: null, error: { message: 'falhou' } });
+      const { req, res } = createTestRequest(validData);
+
+      await handler(req, res);
+
+      expect(res._getStatusCode()).toBe(500);
+      expect(getResponseData(res).code).toBe('SEND_FAILED');
+    });
+  });
+
   describe('Segurança', () => {
     it('deve prevenir injeção de email via campo nome', async () => {
       const { req, res } = createTestRequest({
@@ -292,7 +323,8 @@ describe('API /api/send - Contact Form Email Handler', () => {
       await handler(req, res);
 
       expect(res._getStatusCode()).toBe(500);
-      expect(getResponseData(res).error).toContain('Configuração do servidor');
+      expect(getResponseData(res).code).toBe('SERVER_CONFIG');
+      expect(Resend).not.toHaveBeenCalled();
 
       process.env.RESEND_API_KEY = originalKey;
     });
